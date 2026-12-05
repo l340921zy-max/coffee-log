@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: coffee-log-recognition
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server/proxy.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: VISION_API_KEY
+        sync: false
+      - key: VISION_API_URL
+        value: https://api.deepseek.com/chat/completions
+      - key: VISION_MODEL
+        value: deepseek-flash
+      - key: PROXY_ACCESS_TOKEN
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
