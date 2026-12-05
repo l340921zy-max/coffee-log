@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -oq coffee-log-source.zip
+      - run: unzip -oq coffee-log-source.zip -x .github/workflows/deploy.yml
       - run: rm coffee-log-source.zip .github/workflows/initialize.yml
       - run: |
           git config user.name github-actions
