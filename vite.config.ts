@@ -63,6 +63,7 @@ export default defineConfig({
     localOcrAssets(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false,
       manifest: {
         name: '快饮',
         short_name: '快饮',
