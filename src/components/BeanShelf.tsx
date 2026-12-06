@@ -13,6 +13,7 @@ interface Props {
   refreshKey?: number;
   onAdd: () => void;
   onOpen: (id: string) => void;
+  onRecord: (id: string) => void;
 }
 
 type SortKey = 'remaining' | 'freshness' | 'name';
@@ -41,13 +42,13 @@ function BeanPhoto({ bean }: { bean: Bean }) {
   }, [url]);
 
   return (
-    <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-muted text-muted-foreground/50">
-      {url ? <img alt={bean.name} src={url} className="size-full object-cover transition-transform group-hover:scale-[1.02]" /> : <Coffee className="size-10" />}
+    <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-muted text-muted-foreground/50">
+      {url ? <img alt={bean.name} src={url} className="size-full object-cover" /> : <div className="flex size-full items-center justify-center"><Coffee className="size-6" /></div>}
     </div>
   );
 }
 
-export default function BeanShelf({ refreshKey = 0, onAdd, onOpen }: Props) {
+export default function BeanShelf({ refreshKey = 0, onAdd, onOpen, onRecord }: Props) {
   const [beans, setBeans] = useState<Bean[]>([]);
   const [brews, setBrews] = useState<BrewRecord[]>([]);
   const [query, setQuery] = useState('');
@@ -104,6 +105,9 @@ export default function BeanShelf({ refreshKey = 0, onAdd, onOpen }: Props) {
   }, [beans, brews, query, sort, filterKey, filterValue]);
 
   const active = beans.filter((bean) => bean.purchaseWeightG === undefined || remainingOf(bean, brews) > 0);
+  const recommended = active
+    .filter((bean) => ['peak', 'day30', 'day60'].includes(restInfo(bean).phase))
+    .sort((a, b) => restInfo(b).days - restInfo(a).days);
   const visibleActive = visible.filter((bean) => bean.purchaseWeightG === undefined || remainingOf(bean, brews) > 0);
   const finished = visible.filter((bean) => bean.purchaseWeightG !== undefined && remainingOf(bean, brews) <= 0);
 
@@ -115,22 +119,20 @@ export default function BeanShelf({ refreshKey = 0, onAdd, onOpen }: Props) {
         type="button"
         key={bean.id}
         onClick={() => onOpen(bean.id)}
-        className="group flex flex-col overflow-hidden rounded-xl bg-card text-left text-card-foreground ring-1 ring-foreground/10 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="group flex w-full items-center gap-3 rounded-xl bg-card p-3 text-left text-card-foreground ring-1 ring-foreground/10 transition-colors hover:bg-accent/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <BeanPhoto bean={bean} />
-        <div className="flex w-full flex-1 flex-col gap-2 p-3">
-          <div>
-            <h3 className="truncate text-sm font-medium">{bean.name}</h3>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">{[bean.country, bean.process].filter(Boolean).join(' · ') || '未填产地'}</p>
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px]" style={{ color: status.color }}>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-sm font-medium">{bean.name}</h3>
+          <p className="mt-1 truncate text-xs text-muted-foreground">{[bean.country, bean.process].filter(Boolean).join(' · ') || '未填产地'}</p>
+          <div className="mt-2 flex items-center gap-1.5 text-[11px]" style={{ color: status.color }}>
             <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: status.color }} />
             <span className="truncate">{PHASE_LABEL[status.phase]}</span>
           </div>
-          <div className="mt-auto flex items-end justify-between gap-2 border-t pt-2">
-            <span className="text-lg font-semibold">{remaining ?? '—'}<span className="ml-0.5 text-[11px] font-normal text-muted-foreground">g</span></span>
-            <span className="text-[11px] text-muted-foreground">{bean.roastDate ?? '未填烘焙日'}</span>
-          </div>
+        </div>
+        <div className="shrink-0 text-right">
+          <p className="text-lg font-semibold">{remaining ?? '—'}<span className="ml-0.5 text-[11px] font-normal text-muted-foreground">g</span></p>
+          <p className="mt-1 text-[11px] text-muted-foreground">{bean.roastDate ?? '未填烘焙日'}</p>
         </div>
       </button>
     );
@@ -161,6 +163,31 @@ export default function BeanShelf({ refreshKey = 0, onAdd, onOpen }: Props) {
       ) : (
         <>
           <StockSummary beans={active} brews={brews} />
+
+          {recommended.length > 0 && (
+            <section className="space-y-3" aria-labelledby="today-recommendation">
+              <p className="text-sm text-muted-foreground">{new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })}</p>
+              <h3 id="today-recommendation" className="text-lg font-semibold">今日可喝</h3>
+              <Card className="bg-accent ring-0">
+                <CardContent className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <button type="button" onClick={() => onOpen(recommended[0].id)} className="max-w-full truncate text-left font-medium hover:underline">{recommended[0].name}</button>
+                    <p className="mt-1 text-xs text-muted-foreground">{[recommended[0].country, recommended[0].process].filter(Boolean).join(' · ') || PHASE_LABEL[restInfo(recommended[0]).phase]}</p>
+                  </div>
+                  <Button type="button" className="shrink-0" onClick={() => onRecord(recommended[0].id)}><Coffee /> 饮一杯</Button>
+                </CardContent>
+              </Card>
+              {recommended.length > 1 && (
+                <label className="flex items-center gap-2 text-sm">
+                  <span className="shrink-0 text-muted-foreground">换一包</span>
+                  <select className="form-control" aria-label="选择今日可喝的豆子" defaultValue="" onChange={(event) => { if (event.target.value) onRecord(event.target.value); }}>
+                    <option value="" disabled>选择其他可喝豆子</option>
+                    {recommended.slice(1).map((bean) => <option key={bean.id} value={bean.id}>{bean.name}</option>)}
+                  </select>
+                </label>
+              )}
+            </section>
+          )}
 
           <div className="flex gap-2">
             <div className="relative flex-1">
@@ -202,11 +229,11 @@ export default function BeanShelf({ refreshKey = 0, onAdd, onOpen }: Props) {
             <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">没有符合条件的豆子。</CardContent></Card>
           ) : (
             <>
-              {visibleActive.length > 0 && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{visibleActive.map(renderCard)}</div>}
+              {visibleActive.length > 0 && <div className="space-y-2">{visibleActive.map(renderCard)}</div>}
               {finished.length > 0 && (
                 <details className="panel-details">
                   <summary className="text-muted-foreground">已喝完 · {finished.length} 包</summary>
-                  <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3">{finished.map(renderCard)}</div>
+                  <div className="space-y-2 p-3">{finished.map(renderCard)}</div>
                 </details>
               )}
             </>

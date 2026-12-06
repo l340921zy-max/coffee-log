@@ -206,7 +206,7 @@ export default function BeanDetail({ beanId, onRecord, onDelete, refreshKey = 0,
 
       {!editing && (
         <Button type="button" className="h-11 w-full" disabled={finished} onClick={() => onRecord(bean.id)}>
-          <Coffee /> {finished ? '这包豆已喝完' : '给这包豆记一杯'}
+          <Coffee /> {finished ? '这包豆已喝完' : '给这包豆饮一杯'}
         </Button>
       )}
 
@@ -232,6 +232,7 @@ export default function BeanDetail({ beanId, onRecord, onDelete, refreshKey = 0,
               <ComboSelect field="roaster" label="烘焙商" value={draft.roaster ?? ''} onChange={(value) => update('roaster', value)} />
               <label className="form-field"><span className="form-label">烘焙度</span><select className="form-control" value={draft.roastLevel ?? ''} onChange={(event) => update('roastLevel', event.target.value)}>{ROAST_OPTIONS.map((option) => <option key={option} value={option}>{option || '未选择'}</option>)}</select></label>
               <label className="form-field"><span className="form-label">烘焙日期</span><Input className="h-10" type="date" value={draft.roastDate ?? ''} onChange={(event) => update('roastDate', event.target.value)} /></label>
+              <label className="form-field"><span className="form-label">购买时间</span><Input className="h-10" type="date" value={draft.purchaseDate ?? bean.createdAt.slice(0, 10)} onChange={(event) => update('purchaseDate', event.target.value)} /></label>
               <label className="form-field"><span className="form-label">建议养豆天数</span><Input className="h-10" type="number" min="0" value={draft.restDays ?? ''} onChange={(event) => update('restDays', event.target.value ? Number(event.target.value) : undefined)} /></label>
               <label className="form-field"><span className="form-label">购入重量（g）</span><Input className="h-10" type="number" min="0" value={draft.purchaseWeightG ?? ''} onChange={(event) => update('purchaseWeightG', event.target.value ? Number(event.target.value) : undefined)} /></label>
               <label className="form-field"><span className="form-label">价格（元）</span><Input className="h-10" type="number" min="0" value={draft.price ?? ''} onChange={(event) => update('price', event.target.value ? Number(event.target.value) : undefined)} /></label>

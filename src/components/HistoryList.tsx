@@ -241,7 +241,7 @@ export default function HistoryList({ refreshKey = 0, onChanged }: Props) {
       {loading ? (
         <p className="py-10 text-center text-sm text-muted-foreground">正在读取记录…</p>
       ) : filtered.length === 0 ? (
-        <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">{brews.length === 0 ? '还没有记录，先去记一杯。' : '没有符合筛选条件的记录。'}</CardContent></Card>
+        <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">{brews.length === 0 ? '还没有记录，先去饮一杯。' : '没有符合筛选条件的记录。'}</CardContent></Card>
       ) : view === 'timeline' ? (
         <div className="space-y-3">
           {filtered.map((brew) => <BrewCard key={brew.id} brew={brew} beans={beans} onEdit={setEditingBrew} onDelete={(item) => void handleDelete(item)} />)}
