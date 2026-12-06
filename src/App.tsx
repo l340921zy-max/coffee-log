@@ -99,7 +99,6 @@ export default function App() {
             <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Coffee className="size-5" /></div>
             <div>
               <h1 className="text-lg font-semibold tracking-tight">快饮</h1>
-              <p className="text-xs text-muted-foreground">快点记录，慢慢喝咖啡</p>
             </div>
           </div>
           <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] text-secondary-foreground">数据保存在本机</span>
@@ -107,7 +106,7 @@ export default function App() {
 
         <div className="mt-6 sm:mt-8">
           {tab === 'beans' && beanView.kind === 'shelf' && (
-            <BeanShelf refreshKey={refreshKey} onAdd={() => navigate({ tab: 'beans', beanView: { kind: 'add' } })} onOpen={openDetail} />
+            <BeanShelf refreshKey={refreshKey} onAdd={() => navigate({ tab: 'beans', beanView: { kind: 'add' } })} onOpen={openDetail} onRecord={recordForBean} />
           )}
           {tab === 'beans' && beanView.kind === 'add' && (
             <div className="space-y-4">
