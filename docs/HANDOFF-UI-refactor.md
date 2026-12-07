@@ -77,4 +77,4 @@ shadcn + Tailwind 全页面 UI/交互重构已完成，范围包括：
 - 后续补充：OCR worker/WASM/中文语言包已改为本站资源，开发与生产环境均实测回退成功且无 CDN 请求；新增取消识别、重传、移除照片、取消新增；库存摘要改为总购入/消耗/剩余百分比；地图支持安全密钥。
 - 地图已改为高德官方深色底图与国家行政区面：有豆子档案的国家以青绿色点亮，点击可查看该国豆子和冲煮，另有国家按钮便于选择小国。`D:\coffee-log-demo\verify-map.cjs` 已在开发与生产预览的手机视口实测国家面点击与记录查询。
 - DeepSeek 实拍识别和语音仍未实测。
-- 后续加固：Hash 路由与返回键、防重复保存、识别超时/取消、照片压缩、库存不足、默认来源、JSON 与照片恢复校验均已完成；`verify-hardening.cjs` 在开发和生产手机视口通过。公网部署配置见根目录 `render.yaml`、`.github/workflows/deploy.yml` 与 `README.md`，实际公网发布待用户账号操作。
+- 后续加固：Hash 路由与返回键、防重复保存、识别超时/取消、照片压缩、库存不足、默认来源、JSON 与照片恢复校验均已完成；`verify-hardening.cjs` 在开发和生产手机视口通过。公开版本已部署至 GitHub Pages，在线识别代理由 Render 承载，地址见 `README.md`；部署配置见根目录 `render.yaml` 与 `.github/workflows/deploy.yml`。

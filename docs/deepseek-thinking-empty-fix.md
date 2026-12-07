@@ -130,6 +130,8 @@ body: JSON.stringify({
 
 ## 8. 遗留问题（OCR 兜底）
 
+> 后续更新（2026-12-05）：OCR worker、WASM 和中文语言包已改为本站资源，本节记录的 CDN 加载问题已解决。以下内容保留为当时的排查记录。
+
 另一个错误「`worker.min.js ... failed to load`」尚未修复，但**不影响使用**：
 
 - tesseract.js 的 worker 脚本和中文语言包默认从 jsdelivr CDN 加载；

@@ -1,6 +1,6 @@
 # 快饮 PWA — 当前设定与功能清单
 
-> 更新时间：2026-12-05。本文记录当前产品设定与代码功能，修改功能时同步更新。
+> 更新时间：2026-12-07。本文记录当前产品设定与代码功能，修改功能时同步更新。
 
 ## 1. 产品定位
 
@@ -103,8 +103,9 @@
 - 本机使用：双击 `start.bat`，打开 `http://127.0.0.1:5173/`；同一 Wi-Fi 手机使用 `http://电脑IPv4:5173/`。
 - 两个最小化命令窗口分别运行网页和识别代理，使用时不能关闭。
 - 手动记录、库存、历史和 JSON 备份不依赖大模型。
-- 已提供 GitHub Pages 工作流与 `render.yaml`：Pages 承载 HTTPS 静态 PWA，Render 承载在线识别代理；具体变量和发布步骤见 `README.md`。
-- 公网发布尚未由代理执行，需要用户的 GitHub/Render 账号；前端访问口令仅是基础访问控制，不能代替账号权限系统。
+- 已提供并使用 GitHub Pages 工作流与 `render.yaml`：Pages 承载 HTTPS 静态 PWA，Render 承载在线识别代理；具体变量和重新发布步骤见 `README.md`。
+- 公开 PWA：`https://l340921zy-max.github.io/coffee-log/`；在线识别代理：`https://coffee-log-recognition.onrender.com/recognize`。
+- 前端访问口令可被查看，仅是基础访问控制，不能代替账号权限系统；真实 `VISION_API_KEY` 只保存在代理端。
 
 ## 6. 已知限制
 

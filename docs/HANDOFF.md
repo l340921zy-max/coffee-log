@@ -181,7 +181,7 @@ FieldSource = 'stated' | 'inferred' | 'ai'
 **功能性缺口**
 2. **OCR 已本地化**：worker、LSTM WASM 变体与 `chi_sim.traineddata.gz` 由 Vite 从本地依赖生成到 `/ocr/`，不再依赖 jsdelivr；开发与生产回退流程均已实测。
 3. **高德地图已实测**：用户已配置 key 与安全密钥；深色国家面点亮、点击查询和国家按钮已通过手机视口验收。若配置缺失，地图提示但不影响其他功能。
-4. **未初始化 git、无 LICENSE、无自动化测试**。
+4. **公开仓库已发布，MIT LICENSE 已补充；仍未引入自动化测试框架**，浏览器验收脚本保存在 D 盘。
 5. **7 天真实使用对照尚未启动**。
 
 **代码层注意**
@@ -190,7 +190,7 @@ FieldSource = 'stated' | 'inferred' | 'ai'
 8. 喝完校验用 `await listBrews()` 实时查（不能用缓存 brews，会漏判），见 `finished-bean-still-recordable-fix.md`。
 9. `ComboSelect` 用 onBlur 才持久化新选项（不要改回逐字写库）。
 10. 2026-12-05 已完成全页面 shadcn + Tailwind 重构，旧暖棕全局元素样式已移除；详见 `HANDOFF-UI-refactor.md`。
-11. 同日完成 Hash 路由/返回键、保存同步锁、识别超时与中止、照片压缩、库存不足校验、默认来源展示、严格备份与照片恢复校验；部署使用 GitHub Pages + Render（配置已写好，公网账号发布待用户执行）。专项脚本为 `D:\coffee-log-demo\verify-hardening.cjs`。
+11. 同日完成 Hash 路由/返回键、保存同步锁、识别超时与中止、照片压缩、库存不足校验、默认来源展示、严格备份与照片恢复校验；公开版本已部署到 GitHub Pages，在线识别代理部署在 Render，地址见 `README.md`。专项脚本为 `D:\coffee-log-demo\verify-hardening.cjs`。
 
 ---
 
@@ -198,10 +198,10 @@ FieldSource = 'stated' | 'inferred' | 'ai'
 
 1. **启动真实使用**：用户 `start.bat` 打开，建真豆子、记真冲煮，看扣库存对不对。
 2. **落实 2 位测试同伴 + 7 天对照起始日**；对照期间只修 bug 不加功能。
-3. **初始化 GitHub 仓库并 push**（作业要仓库链接）。
+3. **维护 GitHub 公开仓库**：后续功能、文档和验收证据保持同步。
 4. 高德 key 与安全密钥已配置，地图已实测；后续重点转为真实豆子数据下的使用反馈。
 5. 收尾期（12/16–20）回收数据、写报告、PPT、演示视频。
-6. 有余力再处理：OCR 本地化、git/LICENSE/测试。
+6. 有余力再处理：把浏览器验收脚本纳入仓库并引入自动化测试框架。
 
 ---
 
