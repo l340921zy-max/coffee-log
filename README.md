@@ -2,7 +2,13 @@
 
 **快点记录，慢慢喝咖啡。** 管豆仓、看养豆、记冲煮的本地优先 PWA。
 
-## 打开 Demo
+[在线 Demo](https://l340921zy-max.github.io/coffee-log/) · [代码仓库](https://github.com/l340921zy-max/coffee-log) · [MIT License](LICENSE)
+
+## 在线 Demo
+
+直接打开 **https://l340921zy-max.github.io/coffee-log/** 即可使用。公开版本由 GitHub Pages 托管，支持 HTTPS 和 PWA 安装；豆子、照片和冲煮记录仍只保存在当前浏览器。
+
+## 本地启动
 
 最简单的方式是双击项目根目录的 **`start.bat`**：
 
@@ -20,9 +26,14 @@ npm run dev:full
 
 ## 手机访问与公网部署
 
-**同一 Wi-Fi 临时使用**：重新双击 `start.bat`，用 `ipconfig` 查看电脑 IPv4，手机打开 `http://电脑IP:5173/`。首次连接时允许 Node.js 通过专用网络防火墙。网页与识别代理分别使用 `5173`、`8787` 端口；局域网 HTTP 适合体验，正式安装 PWA 请用下面的 HTTPS 部署。
+**同一 Wi-Fi 临时使用**：重新双击 `start.bat`，用 `ipconfig` 查看电脑 IPv4，手机打开 `http://电脑IP:5173/`。首次连接时允许 Node.js 通过专用网络防火墙。网页与识别代理分别使用 `5173`、`8787` 端口；局域网 HTTP 适合体验，正式安装 PWA 请使用 HTTPS 公网版本。
 
-**公网部署（配置文件已提供，需你的账号执行）**：
+**当前公开部署**：
+
+- PWA：`https://l340921zy-max.github.io/coffee-log/`
+- 识别代理：`https://coffee-log-recognition.onrender.com/recognize`（健康检查为 `/health`）
+
+**重新部署到自己的账号**：
 
 1. 把项目推送到 GitHub。在 Render 从该仓库新建 Blueprint/Web Service，使用根目录 `render.yaml`；设置 `VISION_API_KEY`、随机 `PROXY_ACCESS_TOKEN`，并把 `ALLOWED_ORIGINS` 设为最终网页来源（例如 `https://用户名.github.io`，不带项目路径）。`/health` 是健康检查。
 2. 在 GitHub 仓库 Settings → Secrets and variables → Actions 配置：
@@ -45,7 +56,7 @@ npm run dev:full
 
 ## 视觉识别配置
 
-当前模型为 **DeepSeek `deepseek-flash`**，浏览器通过本机 `server/proxy.mjs` 调用，API key 不进入前端代码。
+当前模型为 **DeepSeek `deepseek-flash`**，浏览器通过 `server/proxy.mjs` 的本机或 Render 服务调用，API key 不进入前端代码。
 
 1. 复制 `.env.example` 为 `.env`。
 2. 按 `.env.example` 填入 `VISION_API_KEY`。
@@ -56,7 +67,7 @@ npm run dev:full
 
 未配置 key 或代理不可用时，会尝试本地 OCR；worker、WASM 和中文语言包都从本站按需加载，不再依赖 jsDelivr，首次使用后会由 PWA 缓存。两种方式都不可用时仍可完整手填，不影响豆仓和冲煮记录。
 
-**发布边界**：GitHub Pages 只提供静态网页，不会提供你电脑上的 `127.0.0.1:8787` 识别代理。其他设备使用手动记录和本地数据功能不需要该代理；若要在多设备上提供 AI 识别，需要另行部署受控服务。
+**发布边界**：GitHub Pages 只提供静态网页，不会提供你电脑上的 `127.0.0.1:8787` 识别代理。当前公开 Demo 的在线识别由 Render 代理提供，手动记录和本地数据功能不依赖该代理；自行部署多设备公开版本时，也需要单独部署受控识别服务。
 
 ## 地图 key（可选）
 
@@ -101,3 +112,7 @@ coffee-log/
 ```
 
 更多产品规则见 `docs/current-state.md`，真实使用验证见 `docs/validation-plan.md`。
+
+## 开源许可
+
+本项目采用 [MIT License](LICENSE)，可自由使用、修改和分发，但需保留原始版权与许可声明。
