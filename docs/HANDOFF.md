@@ -1,6 +1,6 @@
 # 交接文档：咖啡豆仓 PWA（给接手继续修改的 AI）
 
-> 写于 2026-11-26（覆盖 11-25 旧版）。目标：让新 AI 读完这份文档就能直接接着改，不用重新拷问用户、不用重新读全部代码。
+> 写于 2026-11-26（覆盖 11-25 旧版），2026-12-07 已同步公开部署、OCR 本地化与仓库状态。目标：让新 AI 读完这份文档就能直接接着改，不用重新拷问用户、不用重新读全部代码。
 > 项目根目录：`C:\Users\lizi0921\WorkBuddy\2026-11-25-13-08-33\coffee-log`
 > 用户是编程新手，协作有明确偏好——**第 2 节必读**。
 
@@ -16,7 +16,7 @@
 - 截止约 **2026-12-20**，单人开发。
 - 验证方案：**7 天真实使用对照**，目标单条记录 ≤10 秒、不断档。
 
-产品标语已定为 **「你的手冲豆仓」**。
+产品标语已定为 **「快点记录，慢慢喝咖啡」**。
 
 ---
 
@@ -39,8 +39,8 @@
 | 前端 | React 19 + Vite 8 + TypeScript 5.9 |
 | PWA | vite-plugin-pwa 2，`base: './'`，图标在 `public/icons/`（192/512 PNG + SVG） |
 | 本地存储 | IndexedDB（`idb` 8），库名 `coffee-log-lite`，版本 3 |
-| 视觉识别 | **DeepSeek `deepseek-flash`**（多模态，OpenAI 兼容），经本地 Node 代理转发 |
-| OCR 兜底 | tesseract.js 7（中文 `chi_sim`），**当前因网络不可用**（见第 8 节） |
+| 视觉识别 | **DeepSeek `deepseek-flash`**（多模态，OpenAI 兼容），经本地或 Render Node 代理转发 |
+| OCR 兜底 | tesseract.js 7（中文 `chi_sim`），worker、WASM 与语言包均已本地化 |
 | 地图 | 高德 JS API，`@amap/amap-jsapi-loader`，只到国家粒度 |
 | 语音 | 浏览器 Web Speech API（中文听写） |
 | 依赖安装 | `npm install` 完成，`npm run build` 一直保持通过 |
@@ -51,7 +51,7 @@
 1. **预览面板 vs 系统浏览器数据不互通**，且**预览面板访问不到本机 8787 代理**（所以拍照识别在预览面板里一定失败）。7 天对照和真实使用**固定用系统浏览器**（`start.bat` 或直接开 Chrome 访问 `http://localhost:5173`）。
 2. 后台服务会随会话切换掉线，用户说"打不开"通常是服务断了，重新起服务或让他双击 `start.bat`，不是代码问题。
 
-**本机环境事实**（Windows）：Node 22 在 `C:\Users\lizi0921\.workbuddy\binaries\node\versions\22.22.2`；浏览器冒烟用 `C:\Users\lizi0921\AppData\Local\ms-playwright\chromium-1228\chrome-win64\chrome.exe --headless --dump-dom`。**本机访问 jsdelivr / GitHub CDN 不通**（curl 实测失败），所以任何依赖 CDN 运行时下载的东西（tesseract 语言包）都会失败。C 盘很满，别往 C 盘装东西。
+**本机环境事实**（Windows）：本地运行需要 Node 22 与 npm 可用；当前自动化核查使用 Python Playwright 自带的 Node 运行时。浏览器冒烟可用 `C:\Users\lizi0921\AppData\Local\ms-playwright\chromium-1228\chrome-win64\chrome.exe --headless --dump-dom`。本机曾无法访问 jsDelivr，因此 OCR 所需资源已全部改为本站提供，运行时不再依赖该 CDN。C 盘空间紧张，新临时脚本、截图等产物放 D 盘。
 
 ---
 
@@ -74,20 +74,21 @@ coffee-log/
 │   ├── main.tsx / styles.css
 │   ├── components/
 │   │   ├── BeanShelf.tsx       豆仓主页：卡片货架 + 搜索/排序/筛选 + 汇总环 + 已喝完折叠区
-│   │   ├── StockRing.tsx       全仓紧凑库存摘要（旧环形组件已移除）
+│   │   ├── StockRing.tsx       全仓紧凑库存摘要（文件名保留，旧环形组件已移除）
 │   │   ├── BeanDetail.tsx      豆子详情：完整字段 + 养豆进度 + 称重校准 + 时间轴 + 删除
 │   │   ├── BeanForm.tsx        新增豆子：拍照识别（AI→OCR→手填三级回退）
 │   │   ├── BrewRecorder.tsx    记一杯（懒人/专业，分段注水）+ 编辑记录
 │   │   ├── ComboSelect.tsx     可输入可下拉，新值自动进本地选项表
-│   │   ├── HistoryList.tsx     历史：三视图，每条可编辑
+│   │   ├── HistoryList.tsx     历史：时间轴/日历两视图，每条可编辑
 │   │   ├── DataControls.tsx    数据：JSON 导出导入（替换）+ 折叠地图
 │   │   └── OriginMap.tsx       高德国家粒度地图
 │   └── lib/
 │       ├── db.ts               IndexedDB 四表 + 导出导入 + deleteBean + migrateStockModel
 │       ├── beanStatus.ts       养豆四阶段 + 每克成本 + consumedG + remainingOf（★派生剩余）
 │       ├── rules.ts            语音/文字规则抽取 + withDefaults 默认值
-│       ├── llm.ts              图片压缩 + 调本地代理
-│       ├── ocr.ts              本地 OCR（当前因 CDN 不可用）
+│       ├── llm.ts              调本地/在线识别代理
+│       ├── image.ts            豆袋照片压缩
+│       ├── ocr.ts              本地 OCR（worker/WASM/中文语言包均由本站提供）
 │       ├── speech.ts / exporter.ts / amap.ts
 ├── start.bat                   一键启动
 └── .env / .env.example         DeepSeek key（.env 已 gitignore）
@@ -133,7 +134,7 @@ FieldSource = 'stated' | 'inferred' | 'ai'
 
 ## 6. 当前功能清单（按页面，已实现）
 
-- **豆仓主页**：卡片货架；搜索、按剩余量/烘焙日期/豆名排序、按处理法/国家/庄园/烘焙商筛选；顶部全仓汇总环 + 单豆环；**喝完了的豆子收进「已喝完」折叠区（默认收起）**。
+- **豆仓主页**：卡片货架；搜索、按剩余量/烘焙日期/豆名排序、按处理法/国家/庄园/烘焙商筛选；顶部全仓紧凑库存摘要与养豆阶段分布；**喝完了的豆子收进「已喝完」折叠区（默认收起）**。
 - **新增豆子**：拍豆袋 → DeepSeek 视觉识别（含风味字段）→ 回退 OCR → 手填。国家/处理法/豆种/烘焙商用 ComboSelect。字段分区：豆卡基础/咖啡豆资讯/烘焙资讯/库存与风味。
 - **豆子详情**：完整字段可编辑；养豆进度条；库存区（购入/剩余/已记录消耗/每克成本/价格/称重校准）；底部竖版大卡片时间轴（右侧超大第 N 天）；**删除豆子**（二次确认，保留记录）。
 - **记一杯**：
@@ -154,7 +155,7 @@ FieldSource = 'stated' | 'inferred' | 'ai'
 | 输出层 | 砍掉口味画像/买豆建议等推荐功能 |
 | 产品形态 | Web PWA + GitHub Pages |
 | 大模型 | DeepSeek `deepseek-flash`（关思考模式 + JSON 强制输出，见第 8 节第 1 条） |
-| OCR | 必做：大模型优先，OCR 兜底（OCR 当前网络不可用，不影响主流程） |
+| OCR | 必做：大模型优先，本地 OCR 兜底；识别资源已从本站加载 |
 | 地图 | 进 MVP，只到国家粒度，庄园用文字 |
 | 时间轴 | 竖版大卡片轴，右侧超大第 N 天 |
 | 团队 | 单人开发 |
@@ -169,7 +170,7 @@ FieldSource = 'stated' | 'inferred' | 'ai'
 | 删除豆子 | 只删豆子、保留记录 |
 | 导入 | 替换语义 + 二次确认 |
 | 计时统计 | 先不做（7 天对照"单条≤10秒"手动测） |
-| 标语 | 「你的手冲豆仓」 |
+| 标语 | 「快点记录，慢慢喝咖啡」 |
 
 ---
 
@@ -178,7 +179,7 @@ FieldSource = 'stated' | 'inferred' | 'ai'
 **关键坑（DeepSeek 推理模型）**
 1. **DeepSeek `deepseek-flash` 的思考模式默认开启**，思考会吃输出 token 导致答案为空（`Unexpected end of JSON input`）。**必须**在 `proxy.mjs` 请求体里保留 `thinking: { type: 'disabled' }` + `response_format: { type: 'json_object' }`，别删。详见 `docs/deepseek-thinking-empty-fix.md`。
 
-**功能性缺口**
+**功能与验证状态**
 2. **OCR 已本地化**：worker、LSTM WASM 变体与 `chi_sim.traineddata.gz` 由 Vite 从本地依赖生成到 `/ocr/`，不再依赖 jsdelivr；开发与生产回退流程均已实测。
 3. **高德地图已实测**：用户已配置 key 与安全密钥；深色国家面点亮、点击查询和国家按钮已通过手机视口验收。若配置缺失，地图提示但不影响其他功能。
 4. **公开仓库已发布，MIT LICENSE 已补充；仍未引入自动化测试框架**，浏览器验收脚本保存在 D 盘。
